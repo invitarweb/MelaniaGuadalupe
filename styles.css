@@ -1,4 +1,3 @@
-
 /* ===========================================
    RESET Y CONFIGURACIÓN BASE
 =========================================== */
@@ -680,3 +679,75 @@ body {
   z-index: 9999; /* Por arriba de todo */
   max-width: 200px;
 }
+
+/* ===== INTRO CON VIDEO (integrado desde BrisaGuadalupe) ===== */
+:root {
+    --intro-poster: url("primer-frame.webp");
+    --intro-fondo: #f5efe6;
+    --intro-boton-degradado: linear-gradient(135deg, #6fdc9f 0%, #2fb870 45%, #0b7a4b 100%);
+    --intro-boton-texto: #ffffff;
+    --intro-boton-borde: rgba(255, 255, 255, .85);
+}
+html.intro-lock, html.intro-lock body { overflow: hidden !important; height: 100%; }
+.intro-screen {
+    position: fixed;
+    top: 0; right: 0; left: 0; bottom: auto;
+    z-index: 99999;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--entry-viewport-height, 100dvh);
+    padding: 2rem 1.2rem clamp(3.2rem, 12svh, 7rem);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--intro-fondo) var(--intro-poster) center / cover no-repeat;
+    transition: opacity .72s ease, visibility .72s ease;
+}
+.intro-video {
+    position: absolute;
+    inset: -1px;
+    z-index: 0;
+    display: block;
+    width: calc(100% + 2px);
+    max-width: none;
+    height: calc(var(--entry-viewport-height, 100dvh) + 2px);
+    object-fit: cover;
+    object-position: center;
+    background: transparent;
+    pointer-events: none;
+}
+.intro-seal {
+    position: relative;
+    z-index: 2;
+    width: min(270px, 74vw);
+    min-height: 52px;
+    padding: .58rem .88rem;
+    border: 1px solid var(--intro-boton-borde);
+    border-radius: 999px;
+    color: var(--intro-boton-texto);
+    background: var(--intro-boton-degradado);
+    box-shadow: 0 14px 30px rgba(6, 78, 59, .30), 0 0 8px 1px rgba(255, 255, 255, .4);
+    font-family: "Handlee", "Unbounded", sans-serif;
+    font-weight: 900;
+    font-size: clamp(.98rem, 4.15vw, 1.14rem);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    animation: intro-seal-breathe 3.4s ease-in-out infinite;
+    transition: opacity .35s ease, transform .45s ease;
+}
+.intro-screen.is-video-playing .intro-seal {
+    opacity: 0;
+    transform: translateY(16px) scale(.94);
+    pointer-events: none;
+}
+body.is-open .intro-screen { opacity: 0; visibility: hidden; pointer-events: none; }
+body.is-open .intro-seal { opacity: 0; transform: scale(.86); }
+@keyframes intro-seal-breathe {
+    0%, 100% { box-shadow: 0 14px 30px rgba(6, 78, 59, .30), 0 0 8px 1px rgba(255, 255, 255, .35); }
+    50%      { box-shadow: 0 16px 34px rgba(6, 78, 59, .34), 0 0 18px 5px rgba(255, 255, 255, .55), 0 0 28px 8px rgba(80, 200, 120, .40); }
+}
+@media (prefers-reduced-motion: reduce) { .intro-seal { animation: none; } }

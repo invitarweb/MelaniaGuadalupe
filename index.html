@@ -43,13 +43,15 @@
 
 
 
-    <div class="protector bg_black bg_opacity_70">
-        <div id="libro">
-           <div id="pagina-izq"></div>
-           <div id="pagina-der"></div>
-           <img src="sello.png" id="sello" class="animate__animated animate__pulse animate__infinite">
-        </div>
-    </div>
+    <!-- ===== ENTRADA CON VIDEO (integrado desde BrisaGuadalupe) ===== -->
+    <script>document.documentElement.classList.add("intro-lock");</script>
+    <section class="intro-screen" id="entrada" aria-label="Abrir invitación">
+        <video class="intro-video" id="entrada-video" src="video.mp4" preload="metadata" playsinline webkit-playsinline muted></video>
+        <button class="intro-seal" type="button" data-open>
+            <span id="entrada-boton">Abrir invitación</span>
+        </button>
+    </section>
+    <noscript><style>.intro-screen{display:none!important}html.intro-lock,html.intro-lock body{overflow:auto!important}</style></noscript>
 
 
 
@@ -411,38 +413,57 @@ const swiper = new Swiper('.swiper', {
 
 
 
-document.getElementById("sello").addEventListener("click", function() {
+/* ===== Intro de video (integrado desde BrisaGuadalupe) ===== */
+(function () {
+    var root   = document.documentElement;
+    var screen = document.getElementById("entrada");
+    var video  = document.getElementById("entrada-video");
+    var opened = false, started = false;
 
-    let paginaIzq = document.getElementById('pagina-izq');
-    let paginaDer = document.getElementById('pagina-der');
-    paginaIzq.style.transform = 'rotateY(-90deg)';
-    paginaDer.style.transform = 'rotateY(90deg)';
-    document.getElementById("sello").classList.remove("animate__infinite","animate__pulse");
-    document.getElementById("sello").classList.add("animate__animated", "animate__fadeOut");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
 
+    // Alto real del viewport (barras dinámicas en iOS/Android)
+    function setH() {
+        var h = Math.ceil((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
+        if (h) root.style.setProperty("--entry-viewport-height", h + "px");
+    }
+    setH();
+    window.addEventListener("resize", setH, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", setH, { passive: true });
 
-    $(window).scrollTop(0);
-
-
-    setTimeout(() => {
-        document.querySelector(".protector").style.display = "none";
+    function openInvitation() {
+        if (opened) return;
+        opened = true;
+        root.classList.remove("intro-lock");
+        document.body.classList.add("is-open");
+        window.scrollTo(0, 0);
         $('body').css('overflow-y', 'auto');
 
+        //$('#sound').click();   // arranca la música (usa el mismo botón de sonido)
 
-        muted = !muted;
+        setTimeout(function () { if (screen) screen.style.display = "none"; }, 900);
+    }
 
-        $('#sound').find('img').attr('src', muted ? 'sound.svg' : 'sound_mute.svg');
+    function start() {
+        if (started || opened) return;
+        started = true;
+        if (!video) return openInvitation();
+        if (screen) screen.classList.add("is-video-playing");
+        try { video.currentTime = 0; } catch (e) {}
+        video.addEventListener("ended", openInvitation, { once: true });
+        video.addEventListener("error", openInvitation, { once: true });
+        var p = video.play();
+        if (p && p.catch) p.catch(openInvitation);  // si el navegador lo bloquea o no hay video, abre directo
+    }
+
+    var trigger = document.querySelector("[data-open]");
+    if (trigger) trigger.addEventListener("click", start);
+    if (screen)  screen.addEventListener("click", start);
+})();
 
 
-    }, 800);
-    
-    
-    audio.play();
-
-});
-
-
-$(window).scrollTop(0);
+//$(window).scrollTop(0);
 
 
 
