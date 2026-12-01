@@ -751,3 +751,34 @@ body.is-open .intro-seal { opacity: 0; transform: scale(.86); }
     50%      { box-shadow: 0 16px 34px rgba(6, 78, 59, .34), 0 0 18px 5px rgba(255, 255, 255, .55), 0 0 28px 8px rgba(80, 200, 120, .40); }
 }
 @media (prefers-reduced-motion: reduce) { .intro-seal { animation: none; } }
+
+/* ===== MARIPOSAS VOLANDO ===== */
+#mariposas {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.6s ease .6s;
+}
+body.is-open #mariposas { opacity: 1; }
+.mariposa {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+.mariposa svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .22));
+}
+.mariposa .del,
+.mariposa .tras {
+    transform-origin: 50px 55px;
+}
+
+@media (prefers-reduced-motion: reduce) { #mariposas { display: none; } }
